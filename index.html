@@ -41,7 +41,6 @@
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #f4f7fb;
     }
-    /* Animación suave para el modal */
     @keyframes modalIn {
       from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -49,14 +48,13 @@
     .animate-modal {
       animation: modalIn 0.18s ease-out forwards;
     }
-    /* Ocultar scrollbar en contenedores horizontales si aplica */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- Toast / Notificación flotante (sin usar alert) -->
+  <!-- Toast / Notificación flotante -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-white/10 text-sm font-medium transition-all">
     <span id="toastIcon" class="text-gold-400">✓</span>
     <span id="toastMessage">Acción completada</span>
@@ -64,7 +62,6 @@
 
   <!-- Encabezado principal festivo y profesional -->
   <header class="bg-gradient-to-br from-navy-900 via-navy-800 to-tealbrand-600 text-white relative overflow-hidden">
-    <!-- Detalles decorativos sutiles -->
     <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold-400/15 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-teal-300/15 blur-3xl pointer-events-none"></div>
 
@@ -81,10 +78,22 @@
           <p id="displaySubtitle" class="text-base sm:text-lg text-teal-100 font-medium">
             ¡Tu apoyo hace la diferencia! Elige tu número de la suerte y ayuda a una gran causa.
           </p>
+          <p id="syncIndicator" class="text-xs font-medium text-teal-200/90">
+            Conectando con Google Sheets...
+          </p>
         </div>
 
         <!-- Botones de acción rápida en cabecera -->
         <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            onclick="refreshFromCloud(true)"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold transition active:scale-95"
+            title="Sincronizar ahora con Google Sheets"
+          >
+            <span id="refreshIcon">↻</span>
+            Actualizar
+          </button>
+
           <button
             onclick="openSettingsModal()"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold transition active:scale-95"
@@ -111,22 +120,16 @@
 
       <!-- Tarjetas informativas principales -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-8">
-        <!-- Valor de boleta -->
         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gold-400/20 text-gold-300 flex items-center justify-center shrink-0 text-xl">
-            💵
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-gold-400/20 text-gold-300 flex items-center justify-center shrink-0 text-xl">💵</div>
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-teal-100/80">Valor de la boleta</p>
             <p id="displayPrice" class="text-lg font-extrabold text-white truncate">$10.000 COP</p>
           </div>
         </div>
 
-        <!-- Fecha y lotería -->
         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-teal-300/20 text-teal-200 flex items-center justify-center shrink-0 text-xl">
-            📅
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-teal-300/20 text-teal-200 flex items-center justify-center shrink-0 text-xl">📅</div>
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-teal-100/80">Fecha y Lotería</p>
             <p id="displayDate" class="text-sm font-bold text-white leading-snug">Sábado 2 de enero 2027</p>
@@ -134,11 +137,8 @@
           </div>
         </div>
 
-        <!-- Premios -->
         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-300/20 text-amber-200 flex items-center justify-center shrink-0 text-xl">
-            🏆
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-300/20 text-amber-200 flex items-center justify-center shrink-0 text-xl">🏆</div>
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-teal-100/80">Premio</p>
             <p id="displayPrize1" class="text-sm font-bold text-white truncate">$200.000 COP</p>
@@ -146,11 +146,8 @@
           </div>
         </div>
 
-        <!-- Medios de pago -->
         <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-300/20 text-emerald-200 flex items-center justify-center shrink-0 text-xl">
-            📲
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-300/20 text-emerald-200 flex items-center justify-center shrink-0 text-xl">📲</div>
           <div class="min-w-0">
             <p class="text-xs font-semibold uppercase tracking-wider text-teal-100/80">Medios de pago</p>
             <p id="displayPayments" class="text-sm font-bold text-white leading-snug">Efectivo - Nequi</p>
@@ -166,7 +163,6 @@
 
     <!-- Panel de resumen / estadísticas en tiempo real -->
     <section aria-label="Resumen de estadísticas" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-      <!-- Total -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm font-semibold text-slate-500">Total números</span>
@@ -178,7 +174,6 @@
         </div>
       </div>
 
-      <!-- Disponibles -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm font-semibold text-slate-500">Disponibles</span>
@@ -190,7 +185,6 @@
         </div>
       </div>
 
-      <!-- Pagados -->
       <div class="bg-emerald-50/70 rounded-2xl p-4 sm:p-5 shadow-sm border border-emerald-200 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm font-semibold text-emerald-800">Pagados</span>
@@ -202,7 +196,6 @@
         </div>
       </div>
 
-      <!-- Deben / Pendientes -->
       <div class="bg-amber-50/70 rounded-2xl p-4 sm:p-5 shadow-sm border border-amber-200 flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm font-semibold text-amber-800">Deben / Apartados</span>
@@ -234,7 +227,6 @@
 
     <!-- Controles: Filtros y Buscador -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <!-- Botones de filtro -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
         <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-navy-900 text-white shadow-sm">
           Todos (100)
@@ -250,7 +242,6 @@
         </button>
       </div>
 
-      <!-- Buscador -->
       <div class="relative w-full md:w-80">
         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
@@ -280,11 +271,8 @@
         </span>
       </div>
 
-      <div id="numbersGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-2.5">
-        <!-- Generado dinámicamente por JS -->
-      </div>
+      <div id="numbersGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-2.5"></div>
 
-      <!-- Mensaje cuando no hay resultados -->
       <div id="emptyState" class="hidden py-12 text-center">
         <p class="text-4xl mb-2">🔍</p>
         <p class="font-bold text-slate-700">No se encontraron números con ese filtro o búsqueda.</p>
@@ -294,9 +282,9 @@
       </div>
     </section>
 
-    <!-- Pie de página y botón discreto de reinicio -->
+    <!-- Pie de página -->
     <footer class="pt-2 pb-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>Los datos se guardan automáticamente en este navegador. Recuerda exportar el resumen regularmente para compartirlo por WhatsApp.</p>
+      <p>Sincronizado en tiempo real con Google Sheets. Cualquier vendedor puede ver y registrar cambios.</p>
       <button
         onclick="openResetConfirm()"
         class="text-rose-600 hover:text-rose-700 hover:underline font-medium transition"
@@ -309,7 +297,6 @@
   <!-- Modal: Asignar / Editar Número -->
   <div id="numberModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-modal">
-      <!-- Header modal -->
       <div id="modalHeader" class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
         <div>
           <p class="text-xs font-semibold uppercase tracking-wider text-gold-400">Gestión de boleta</p>
@@ -320,7 +307,6 @@
         </button>
       </div>
 
-      <!-- Formulario -->
       <div class="p-6 space-y-4">
         <div id="modalCurrentBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
           Estado actual: Disponible
@@ -367,27 +353,27 @@
           Por favor escribe el nombre del comprador antes de marcar Pagó o Debe.
         </p>
 
-        <!-- Botones principales de estado -->
         <div class="grid grid-cols-2 gap-3 pt-2">
           <button
+            id="btnPaid"
             onclick="saveNumberStatus('paid')"
-            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95"
+            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95 disabled:opacity-60"
           >
             <span>✓</span> Pagó
           </button>
           <button
+            id="btnPending"
             onclick="saveNumberStatus('pending')"
-            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition active:scale-95"
+            class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition active:scale-95 disabled:opacity-60"
           >
             <span>⏳</span> Debe
           </button>
         </div>
 
-        <!-- Liberar número -->
         <button
           id="releaseBtn"
           onclick="releaseNumber()"
-          class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-600 hover:text-rose-700 font-semibold text-sm transition"
+          class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-600 hover:text-rose-700 font-semibold text-sm transition disabled:opacity-60"
         >
           Liberar número (dejar disponible)
         </button>
@@ -464,21 +450,19 @@
     </div>
   </div>
 
-  <!-- Modal: Confirmación de reinicio (sin usar confirm()) -->
+  <!-- Modal: Confirmación de reinicio -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-6 animate-modal text-center">
-      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl">
-        ⚠️
-      </div>
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl">⚠️</div>
       <h3 class="text-lg font-black text-navy-900">¿Reiniciar todo el tablero?</h3>
       <p class="text-sm text-slate-600 mt-1.5">
-        Se borrarán los nombres y estados de todos los números (00 al 99). Esta acción no se puede deshacer.
+        Se borrarán los nombres y estados de todos los números (00 al 99) en Google Sheets. Esta acción no se puede deshacer.
       </p>
       <div class="grid grid-cols-2 gap-3 mt-5">
         <button onclick="closeResetConfirm()" class="py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition">
           Cancelar
         </button>
-        <button onclick="confirmResetBoard()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+        <button id="btnConfirmReset" onclick="confirmResetBoard()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition disabled:opacity-60">
           Sí, reiniciar
         </button>
       </div>
@@ -486,13 +470,15 @@
   </div>
 
   <script>
-    // Claves para almacenamiento local
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzKcy1Yr8hWrhUd0s4xMnShdbtnQx2p8sGozw_2bpCrBRYJMJy1CRDcGbVMwCEyEC14QA/exec';
+    const PUBLIC_URL = 'https://javiercano731-lang.github.io/rifa-Angela/';
+    const POLL_MS = 20000;
+
     const STORAGE_KEYS = {
       NUMBERS: 'rifa_pro_angela_numbers_v1',
       CONFIG: 'rifa_pro_angela_config_v1'
     };
 
-    // Configuración por defecto
     const DEFAULT_CONFIG = {
       title: 'Gran Rifa Solidaria Pro-Ángela',
       subtitle: '¡Tu apoyo hace la diferencia! Elige tu número de la suerte y ayuda a una gran causa.',
@@ -505,13 +491,12 @@
       paymentNumber: 'Cel: 300 000 0000'
     };
 
-    // Estado de la aplicación
     let config = { ...DEFAULT_CONFIG };
-    let numbersData = {}; // { "00": { status: "available"|"paid"|"pending", buyer: "", phone: "", seller: "" } }
+    let numbersData = {};
     let currentFilter = 'all';
     let selectedNumber = null;
+    let isSaving = false;
 
-    // Formateador de moneda COP
     function formatCOP(amount) {
       return new Intl.NumberFormat('es-CO', {
         style: 'currency',
@@ -520,51 +505,116 @@
       }).format(amount);
     }
 
-    // Formatear índice a dos dígitos ("00" - "99")
     function padNum(i) {
       return String(i).padStart(2, '0');
     }
 
-    // Inicializar datos desde localStorage
-    function loadState() {
+    function normalizeEstadoFromSheet(estado) {
+      const e = String(estado || '').trim().toLowerCase();
+      if (e === 'pagó' || e === 'pago' || e === 'paid') return 'paid';
+      if (e === 'debe' || e === 'pendiente' || e === 'pending') return 'pending';
+      return 'available';
+    }
+
+    function estadoToSheetLabel(status) {
+      if (status === 'paid') return 'Pagó';
+      if (status === 'pending') return 'Debe';
+      return 'Libre';
+    }
+
+    function setSyncIndicator(text) {
+      const el = document.getElementById('syncIndicator');
+      if (el) el.textContent = text;
+    }
+
+    function initEmptyNumbers() {
+      const empty = {};
+      for (let i = 0; i < 100; i++) {
+        empty[padNum(i)] = { status: 'available', buyer: '', phone: '', seller: '' };
+      }
+      return empty;
+    }
+
+    function loadLocalCache() {
       try {
         const savedCfg = localStorage.getItem(STORAGE_KEYS.CONFIG);
-        if (savedCfg) {
-          config = { ...DEFAULT_CONFIG, ...JSON.parse(savedCfg) };
-        }
-      } catch (e) {
-        console.warn('Error cargando configuración:', e);
-      }
+        if (savedCfg) config = { ...DEFAULT_CONFIG, ...JSON.parse(savedCfg) };
+      } catch (e) {}
 
+      numbersData = initEmptyNumbers();
       try {
         const savedNums = localStorage.getItem(STORAGE_KEYS.NUMBERS);
         if (savedNums) {
-          numbersData = JSON.parse(savedNums);
+          const parsed = JSON.parse(savedNums);
+          for (let i = 0; i < 100; i++) {
+            const key = padNum(i);
+            if (parsed[key]) numbersData[key] = { ...numbersData[key], ...parsed[key] };
+          }
         }
-      } catch (e) {
-        console.warn('Error cargando números:', e);
-      }
-
-      // Asegurar que existan los 100 números
-      for (let i = 0; i < 100; i++) {
-        const key = padNum(i);
-        if (!numbersData[key]) {
-          numbersData[key] = { status: 'available', buyer: '', phone: '', seller: '' };
-        }
-      }
+      } catch (e) {}
     }
 
-    // Guardar en localStorage
-    function persistState() {
+    function persistLocalCache() {
       try {
         localStorage.setItem(STORAGE_KEYS.NUMBERS, JSON.stringify(numbersData));
         localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(config));
-      } catch (e) {
-        showToast('No se pudo guardar en el navegador', '⚠️');
+      } catch (e) {}
+    }
+
+    async function refreshFromCloud(showFeedback = false) {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('inline-block', 'animate-spin');
+
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Respuesta inválida');
+
+        const nextData = initEmptyNumbers();
+        const datos = json.datos || {};
+        for (const [rawKey, row] of Object.entries(datos)) {
+          const digits = String(rawKey).replace(/\D/g, '').slice(-2).padStart(2, '0');
+          if (!nextData[digits]) continue;
+          nextData[digits] = {
+            status: normalizeEstadoFromSheet(row.estado),
+            buyer: String(row.comprador || '').trim(),
+            phone: String(row.telefono || '').trim(),
+            seller: String(row.vendedor || '').trim()
+          };
+        }
+
+        numbersData = nextData;
+        persistLocalCache();
+        updateStats();
+        renderGrid();
+
+        const hora = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncIndicator(`En línea con Google Sheets · Actualizado ${hora}`);
+        if (showFeedback) showToast('Tablero sincronizado', '↻');
+      } catch (err) {
+        setSyncIndicator('Sin conexión con Google Sheets (mostrando caché local)');
+        if (showFeedback) showToast('No se pudo sincronizar ahora', '⚠️');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
       }
     }
 
-    // Mostrar notificación flotante
+    async function pushNumberToCloud(num, payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          numero: num,
+          comprador: payload.buyer || '',
+          telefono: payload.phone || '',
+          vendedor: payload.seller || '',
+          estado: estadoToSheetLabel(payload.status)
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Error guardando en Sheets');
+    }
+
     let toastTimeout = null;
     function showToast(message, icon = '✓') {
       const toast = document.getElementById('toast');
@@ -579,7 +629,6 @@
       }, 2800);
     }
 
-    // Renderizar información de la cabecera
     function renderConfig() {
       document.getElementById('displayTitle').textContent = config.title;
       document.getElementById('displaySubtitle').textContent = config.subtitle;
@@ -599,12 +648,8 @@
       document.getElementById('displayPaymentNumber').textContent = config.paymentNumber;
     }
 
-    // Calcular y actualizar estadísticas en tiempo real
     function updateStats() {
-      let available = 0;
-      let paid = 0;
-      let pending = 0;
-
+      let available = 0, paid = 0, pending = 0;
       for (let i = 0; i < 100; i++) {
         const item = numbersData[padNum(i)];
         if (item.status === 'paid') paid++;
@@ -613,24 +658,21 @@
       }
 
       const totalGoal = config.price * 100;
-      const paidAmount = paid * config.price;
-      const pendingAmount = pending * config.price;
       const assigned = paid + pending;
 
       document.getElementById('statTotalGoal').textContent = `Meta: ${formatCOP(totalGoal)} COP`;
       document.getElementById('statAvailable').textContent = available;
       document.getElementById('statAvailablePct').textContent = `${available}% libres`;
       document.getElementById('statPaid').textContent = paid;
-      document.getElementById('statPaidAmount').textContent = `${formatCOP(paidAmount)} COP recaudado`;
+      document.getElementById('statPaidAmount').textContent = `${formatCOP(paid * config.price)} COP recaudado`;
       document.getElementById('statPending').textContent = pending;
-      document.getElementById('statPendingAmount').textContent = `${formatCOP(pendingAmount)} COP por cobrar`;
+      document.getElementById('statPendingAmount').textContent = `${formatCOP(pending * config.price)} COP por cobrar`;
 
       document.getElementById('progressLabel').textContent = `${assigned} / 100 números asignados (${assigned}%)`;
       document.getElementById('progressPaid').style.width = `${paid}%`;
       document.getElementById('progressPending').style.width = `${pending}%`;
     }
 
-    // Cambiar filtro activo
     function setFilter(filter) {
       currentFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -660,7 +702,15 @@
       setFilter('all');
     }
 
-    // Renderizar cuadrícula de 100 números
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     function renderGrid() {
       const grid = document.getElementById('numbersGrid');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -673,10 +723,8 @@
         const num = padNum(i);
         const item = numbersData[num];
 
-        // Aplicar filtro de estado
         if (currentFilter !== 'all' && item.status !== currentFilter) continue;
 
-        // Aplicar búsqueda por número, comprador o vendedor
         if (query) {
           const matchNum = num.includes(query);
           const matchBuyer = (item.buyer || '').toLowerCase().includes(query);
@@ -729,17 +777,14 @@
       grid.classList.toggle('hidden', visibleCount === 0);
     }
 
-    // Escapar HTML para evitar inyección de texto
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function setModalSaving(state) {
+      isSaving = state;
+      ['btnPaid', 'btnPending', 'releaseBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = state;
+      });
     }
 
-    // Abrir modal de un número
     function openNumberModal(num) {
       selectedNumber = num;
       const item = numbersData[num];
@@ -778,11 +823,12 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       selectedNumber = null;
+      setModalSaving(false);
     }
 
-    // Guardar estado (Pagó o Debe)
-    function saveNumberStatus(status) {
-      if (!selectedNumber) return;
+    async function saveNumberStatus(status) {
+      if (!selectedNumber || isSaving) return;
+      const num = selectedNumber;
       const buyer = document.getElementById('buyerName').value.trim();
       const phone = document.getElementById('buyerPhone').value.trim();
       const seller = document.getElementById('sellerName').value.trim();
@@ -793,29 +839,51 @@
         return;
       }
 
-      numbersData[selectedNumber] = { status, buyer, phone, seller };
-      persistState();
-      updateStats();
-      renderGrid();
-      closeNumberModal();
+      const payload = { status, buyer, phone, seller };
+      setModalSaving(true);
+      setSyncIndicator(`Guardando número ${num} en Google Sheets...`);
 
-      const label = status === 'paid' ? 'PAGADO' : 'DEBE';
-      showToast(`Número ${selectedNumber} marcado como ${label} (${buyer})`, status === 'paid' ? '✓' : '⏳');
+      try {
+        await pushNumberToCloud(num, payload);
+        numbersData[num] = payload;
+        persistLocalCache();
+        updateStats();
+        renderGrid();
+        closeNumberModal();
+        const label = status === 'paid' ? 'PAGADO' : 'DEBE';
+        setSyncIndicator(`En línea con Google Sheets · Guardado #${num}`);
+        showToast(`Número ${num} marcado como ${label} (${buyer})`, status === 'paid' ? '✓' : '⏳');
+      } catch (err) {
+        setModalSaving(false);
+        setSyncIndicator('Error al guardar en Google Sheets');
+        showToast('Error al guardar en la nube. Intenta de nuevo.', '⚠️');
+      }
     }
 
-    // Liberar número
-    function releaseNumber() {
-      if (!selectedNumber) return;
+    async function releaseNumber() {
+      if (!selectedNumber || isSaving) return;
       const num = selectedNumber;
-      numbersData[num] = { status: 'available', buyer: '', phone: '', seller: '' };
-      persistState();
-      updateStats();
-      renderGrid();
-      closeNumberModal();
-      showToast(`Número ${num} liberado y disponible`, '↺');
+      const payload = { status: 'available', buyer: '', phone: '', seller: '' };
+
+      setModalSaving(true);
+      setSyncIndicator(`Liberando número ${num}...`);
+
+      try {
+        await pushNumberToCloud(num, payload);
+        numbersData[num] = payload;
+        persistLocalCache();
+        updateStats();
+        renderGrid();
+        closeNumberModal();
+        setSyncIndicator(`En línea con Google Sheets · Liberado #${num}`);
+        showToast(`Número ${num} liberado y disponible`, '↺');
+      } catch (err) {
+        setModalSaving(false);
+        setSyncIndicator('Error al liberar en Google Sheets');
+        showToast('No se pudo liberar en la nube.', '⚠️');
+      }
     }
 
-    // Modal de configuración
     function openSettingsModal() {
       document.getElementById('cfgTitle').value = config.title;
       document.getElementById('cfgSubtitle').value = config.subtitle;
@@ -851,14 +919,13 @@
         payments: document.getElementById('cfgPayments').value.trim() || DEFAULT_CONFIG.payments,
         paymentNumber: document.getElementById('cfgPaymentNumber').value.trim() || DEFAULT_CONFIG.paymentNumber
       };
-      persistState();
+      persistLocalCache();
       renderConfig();
       updateStats();
       closeSettingsModal();
       showToast('Información de la rifa actualizada', '✓');
     }
 
-    // Exportar resumen formateado para WhatsApp
     function exportToWhatsApp() {
       const available = [];
       const paid = [];
@@ -872,33 +939,29 @@
         else available.push(num);
       }
 
-      const paidAmount = paid.length * config.price;
-      const pendingAmount = pending.length * config.price;
-
       const text = [
         `🎉 *${config.title.toUpperCase()}* 🎉`,
         `_${config.subtitle}_`,
         ``,
         `💵 *Valor:* ${formatCOP(config.price)} COP`,
         `📅 *Sorteo:* ${config.date} (${config.lottery})`,
-        `🏆 *Premio:*`,
-        `   ${config.prize1}`,
+        `🏆 *Premio:* ${config.prize1}`,
         config.prize2 ? `   ${config.prize2}` : '',
         `📲 *Pagos:* ${config.payments} - ${config.paymentNumber}`,
         ``,
         `📊 *RESUMEN:*`,
-        `✅ Pagados: ${paid.length} (${formatCOP(paidAmount)})`,
-        `⏳ Deben: ${pending.length} (${formatCOP(pendingAmount)})`,
+        `✅ Pagados: ${paid.length} (${formatCOP(paid.length * config.price)})`,
+        `⏳ Deben: ${pending.length} (${formatCOP(pending.length * config.price)})`,
         `⚪ Disponibles: ${available.length}`,
         ``,
         `🟢 *DISPONIBLES (${available.length}):*`,
         available.length ? available.join(', ') : '¡Todos agotados! 🎉',
         ``,
         pending.length ? `🟠 *PENDIENTES POR PAGO (${pending.length}):*\n${pending.join('\n')}\n` : '',
-        paid.length ? `✅ *PAGADOS (${paid.length}):*\n${paid.join('\n')}` : ''
+        paid.length ? `✅ *PAGADOS (${paid.length}):*\n${paid.join('\n')}\n` : '',
+        `🔗 *Tablero en vivo:* ${PUBLIC_URL}`
       ].filter(Boolean).join('\n');
 
-      // Copiar usando textarea temporal para máxima compatibilidad (incluyendo iFrames)
       const textarea = document.createElement('textarea');
       textarea.value = text;
       textarea.style.position = 'fixed';
@@ -914,7 +977,6 @@
       document.body.removeChild(textarea);
     }
 
-    // Confirmación de reinicio
     function openResetConfirm() {
       const modal = document.getElementById('resetModal');
       modal.classList.remove('hidden');
@@ -927,18 +989,38 @@
       modal.classList.remove('flex');
     }
 
-    function confirmResetBoard() {
+    async function confirmResetBoard() {
+      const btn = document.getElementById('btnConfirmReset');
+      btn.disabled = true;
+      setSyncIndicator('Reiniciando tablero en Google Sheets...');
+
+      const assignedNums = [];
       for (let i = 0; i < 100; i++) {
-        numbersData[padNum(i)] = { status: 'available', buyer: '', phone: '', seller: '' };
+        const num = padNum(i);
+        if (numbersData[num].status !== 'available') assignedNums.push(num);
       }
-      persistState();
-      updateStats();
-      renderGrid();
-      closeResetConfirm();
-      showToast('Tablero reiniciado. Todos los números están disponibles.', '↺');
+
+      try {
+        await Promise.all(
+          assignedNums.map(num =>
+            pushNumberToCloud(num, { status: 'available', buyer: '', phone: '', seller: '' })
+          )
+        );
+        numbersData = initEmptyNumbers();
+        persistLocalCache();
+        updateStats();
+        renderGrid();
+        closeResetConfirm();
+        setSyncIndicator('En línea con Google Sheets · Tablero reiniciado');
+        showToast('Tablero reiniciado en la nube.', '↺');
+      } catch (err) {
+        showToast('Error al reiniciar algunos números', '⚠️');
+        await refreshFromCloud(false);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    // Cerrar modales al hacer clic fuera o presionar Escape
     ['numberModal', 'settingsModal', 'resetModal'].forEach(id => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) {
@@ -956,12 +1038,13 @@
       }
     });
 
-    // Inicialización al cargar la página
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadLocalCache();
       renderConfig();
       updateStats();
       renderGrid();
+      await refreshFromCloud(false);
+      setInterval(() => refreshFromCloud(false), POLL_MS);
     });
   </script>
 </body>
